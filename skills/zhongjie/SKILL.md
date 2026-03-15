@@ -208,17 +208,27 @@ cd webapp && npm install && npm run generate && cd -
 ```bash
 export PROJECT_ROOT="<项目根目录绝对路径>"
 
-# 搜索小区测评
+# 基础搜索 — 获取文章列表（标题、摘要、来源）
 python3 skills/zhongjie/scripts/search_wechat.py --keyword "深圳 空中花园 小区测评"
 
 # 多关键词搜索
 python3 skills/zhongjie/scripts/search_wechat.py --keywords "华侨城 业主评价" "深圳南山 学区房 推荐" --limit 10
 
-# 解析微信原文URL
-python3 skills/zhongjie/scripts/search_wechat.py --keyword "深圳 买房 攻略" --resolve-url
+# 搜索 + 抓取正文 — 搜索后自动用 Playwright 抓取每篇文章完整正文
+python3 skills/zhongjie/scripts/search_wechat.py --keyword "深圳 买房 攻略" --fetch-content
+
+# 直接抓取单篇文章 — 已知 URL 时最稳定，不经过搜狗
+python3 skills/zhongjie/scripts/search_wechat.py --url "https://mp.weixin.qq.com/s/xxx"
 ```
 
 结果保存到 `.skills-data/zhongjie/data/search-results/wechat_results.txt`。
+
+**推荐用法：** 先用基础搜索获取文章列表，从结果中挑选有价值的文章，再用 `--url` 抓取完整正文深入阅读。这样既节省时间，又避免搜狗限频。
+
+**技术说明：**
+- `--fetch-content` 和 `--url` 依赖 Playwright（`pip3 install playwright && python3 -m playwright install chromium`），因为微信文章正文由 JS 动态渲染，普通 HTTP 请求拿不到
+- 搜狗微信搜索有反爬限频，短时间内大量请求可能触发验证码。建议控制频率，单次 `--limit` 不超过 10
+- `--resolve-url` 可以解析搜狗跳转链接为真实微信 URL，但 `--fetch-content` 已内置跳转跟随，无需额外加
 
 ### 3. 积分入学计算（深圳客户适用）
 
