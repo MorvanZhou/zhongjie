@@ -1,4 +1,4 @@
-export async function fetchConfig(): Promise<{ amapKey: string; amapSecurityCode: string }> {
+export async function fetchConfig(): Promise<{ amapKey: string; amapSecurityCode: string; amapCity: string }> {
   const res = await fetch('/api/config')
   return res.json()
 }

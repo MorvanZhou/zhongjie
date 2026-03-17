@@ -11,7 +11,22 @@ const NEARBY_ITEMS = [
   { icon: '🏥', label: '医院', query: '医院' },
   { icon: '🌳', label: '公园', query: '公园' },
 ]
-const CITY_CODE = '440300'
+
+// 常用城市中心坐标（高德 GCJ-02），用于地图初始化定位
+const CITY_CENTERS: Record<string, [number, number]> = {
+  '上海': [121.473, 31.230],
+  '北京': [116.405, 39.915],
+  '深圳': [114.058, 22.543],
+  '广州': [113.264, 23.129],
+  '杭州': [120.153, 30.287],
+  '成都': [104.066, 30.657],
+  '武汉': [114.305, 30.593],
+  '南京': [118.797, 32.071],
+  '苏州': [120.620, 31.299],
+  '西安': [108.940, 34.341],
+}
+
+const city = ref('上海')
 
 interface MapProperty extends Property {
   _i: number
@@ -50,13 +65,13 @@ function openAmapPage(idx: number) {
   const p = properties.value[idx]
   if (!p) return
   const q = encodeURIComponent(p.searchName || p.name)
-  window.open(`https://www.amap.com/search?query=${q}&city=${CITY_CODE}`, '_blank')
+  window.open(`https://www.amap.com/search?query=${q}&city=${encodeURIComponent(city.value)}`, '_blank')
 }
 
 function openNearby(idx: number, query: string) {
   const p = properties.value[idx]
   if (!p) return
-  window.open(`https://www.amap.com/search?query=${encodeURIComponent(p.name + ' ' + query)}&city=${CITY_CODE}`, '_blank')
+  window.open(`https://www.amap.com/search?query=${encodeURIComponent(p.name + ' ' + query)}&city=${encodeURIComponent(city.value)}`, '_blank')
 }
 
 function placeMarker(p: MapProperty) {
@@ -161,20 +176,21 @@ function initProperties(rawProps: Property[]) {
   }))
 }
 
-async function initWithAMap(config: { amapKey: string; amapSecurityCode: string }) {
+async function initWithAMap(config: { amapKey: string; amapSecurityCode: string; amapCity: string }) {
   await loadAMapScript(config.amapKey, config.amapSecurityCode)
 
   const AMap = window.AMap
+  const center = CITY_CENTERS[config.amapCity] ?? [116.405, 39.915]
   map = new AMap.Map('map-el', {
     zoom: 11,
-    center: [113.88, 22.68],
+    center,
     mapStyle: 'amap://styles/whitesmoke',
   })
   map.addControl(new AMap.Scale())
   map.addControl(new AMap.ToolBar({ position: { bottom: '20px', right: '20px' } }))
   infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -42), autoMove: true })
 
-  const ps = new AMap.PlaceSearch({ city: '深圳', citylimit: true, pageSize: 1 })
+  const ps = new AMap.PlaceSearch({ city: config.amapCity, citylimit: true, pageSize: 1 })
   const total = properties.value.length
 
   if (total === 0) {
@@ -229,6 +245,7 @@ onMounted(async () => {
 
   try {
     const [config, rawProps] = await Promise.all([fetchConfig(), fetchProperties()])
+    city.value = config.amapCity || '上海'
     initProperties(rawProps)
 
     if (!config.amapKey || !config.amapSecurityCode) {

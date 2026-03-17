@@ -114,7 +114,10 @@ skills/zhongjie/
 ```env
 AMAP_JS_API_KEY=你的Key
 AMAP_JS_API_SECURITY_CODE=你的安全密钥
+AMAP_CITY=上海
 ```
+
+> `AMAP_CITY` 为可选项，支持填写城市名称（如 `上海`、`北京`、`深圳`、`广州` 等），默认值为 `上海`。
 
 ### 使用方法
 
