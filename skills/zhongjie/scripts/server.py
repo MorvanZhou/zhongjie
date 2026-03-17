@@ -90,6 +90,7 @@ def get_config():
     return {
         "amapKey": env.get("AMAP_JS_API_KEY", ""),
         "amapSecurityCode": env.get("AMAP_JS_API_SECURITY_CODE", ""),
+        "amapCity": env.get("AMAP_CITY", "上海"),
     }
 
 
