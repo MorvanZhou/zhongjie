@@ -8,6 +8,7 @@ const nav = [
   { name: 'profile', label: '我的画像', icon: '◉', desc: '需求与偏好' },
   { name: 'research', label: '调研资料', icon: '◎', desc: '市场与政策' },
   { name: 'recommendations', label: '推荐房源', icon: '⌂', desc: '匹配与对比' },
+  { name: 'decision', label: '决策系统', icon: '◈', desc: '预算与取舍' },
 ]
 </script>
 

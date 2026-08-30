@@ -11,7 +11,7 @@ const NEARBY_ITEMS = [
   { icon: '🏥', label: '医院', query: '医院' },
   { icon: '🌳', label: '公园', query: '公园' },
 ]
-const CITY_CODE = '440300'
+const CITY_CODE = '110000'
 
 interface MapProperty extends Property {
   _i: number
@@ -167,14 +167,14 @@ async function initWithAMap(config: { amapKey: string; amapSecurityCode: string 
   const AMap = window.AMap
   map = new AMap.Map('map-el', {
     zoom: 11,
-    center: [113.88, 22.68],
+    center: [116.23, 39.90],
     mapStyle: 'amap://styles/whitesmoke',
   })
   map.addControl(new AMap.Scale())
   map.addControl(new AMap.ToolBar({ position: { bottom: '20px', right: '20px' } }))
   infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -42), autoMove: true })
 
-  const ps = new AMap.PlaceSearch({ city: '深圳', citylimit: true, pageSize: 1 })
+  const ps = new AMap.PlaceSearch({ city: '北京', citylimit: true, pageSize: 1 })
   const total = properties.value.length
 
   if (total === 0) {

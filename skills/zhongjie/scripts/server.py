@@ -161,6 +161,25 @@ def save_properties(body: dict):
     return {"ok": True}
 
 
+@app.get("/api/decision")
+def get_decision():
+    path = data_dir / "data" / "decision.json"
+    if not path.exists():
+        return {"candidates": []}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {"candidates": []}
+
+
+@app.put("/api/decision")
+def save_decision(body: dict):
+    path = data_dir / "data" / "decision.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True}
+
+
 # ── Static files / SPA fallback ──────────────────────────────────────────────
 
 if dist_dir.exists():
