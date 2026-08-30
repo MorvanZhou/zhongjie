@@ -70,3 +70,50 @@ export async function fetchProperties(): Promise<Property[]> {
   const res = await fetch('/api/properties')
   return res.json()
 }
+
+export interface DecisionCandidate {
+  name: string
+  type: string
+  price: number
+  area: number
+  parking: number
+  closing: number
+  renovation: number
+  commuteMinutes: number
+  trafficScore: number
+  industryScore: number
+  liquidityScore: number
+  livingScore: number
+  educationScore: number
+  certaintyScore: number
+  titleStatus: string
+  notes: string
+}
+
+export interface DecisionProfile {
+  asOf: string
+  cash: number
+  providentBalance: number
+  cashReserve: number
+  monthlyCap: number
+  holdingYears: number
+  commercialRate: number
+  providentRate: number
+  providentCap: number
+  twoBorrowerProvidentCap: number
+  loanTermYears: number
+  candidates: DecisionCandidate[]
+}
+
+export async function fetchDecision(): Promise<DecisionProfile> {
+  const res = await fetch('/api/decision')
+  return res.json()
+}
+
+export async function saveDecision(profile: DecisionProfile): Promise<void> {
+  await fetch('/api/decision', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+  })
+}
